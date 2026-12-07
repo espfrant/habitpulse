@@ -1,13 +1,12 @@
-import type { FrequencyType, HabitProps, HabitEntryRecord, TrackingType } from './habit.js';
+import type { HabitProps, HabitEntryRecord } from './habit';
 import {
   addDays,
   diffDays,
   getDateRangeEndingAt,
-  getIsoWeekDates,
   getIsoWeekMonday,
-} from './date-utils.js';
+} from './date-utils';
 
-export { getIsoWeekDates } from './date-utils.js';
+export { getIsoWeekDates } from './date-utils';
 
 export interface HabitStats {
   currentStreak: number;
@@ -36,7 +35,6 @@ function computeDailyStats(
   const currentWeekMonday = getIsoWeekMonday(referenceDate);
   const currentWeekSunday = addDays(currentWeekMonday, 6);
 
-  // Find the latest date with a positive entry and latest completed date from currentWeekMonday onwards
   let latestCompletedInWeekOrBeyond: string | null = null;
   let latestAttemptedInWeekOrBeyond: string | null = null;
 
@@ -56,7 +54,6 @@ function computeDailyStats(
   let currentStreak = 0;
 
   if (latestCompletedInWeekOrBeyond !== null) {
-    // Check if there is a later attempted (partial, uncompleted) date with a missed day gap before it
     const hasBrokenLaterAttempt =
       latestAttemptedInWeekOrBeyond !== null &&
       latestAttemptedInWeekOrBeyond > latestCompletedInWeekOrBeyond &&
@@ -70,7 +67,6 @@ function computeDailyStats(
       }
     }
   } else {
-    // No completed days in the current week yet; preserve streak if yesterday (e.g. Sunday on Monday morning) was completed
     const yesterday = addDays(referenceDate, -1);
     if (isEntryCompleted(entryMap.get(yesterday) ?? 0, targetValue)) {
       let cursor = yesterday;
@@ -81,7 +77,6 @@ function computeDailyStats(
     }
   }
 
-  // Best streak calculation across all completed dates (including current week)
   const maxDate = currentWeekSunday > referenceDate ? currentWeekSunday : referenceDate;
   const completedDates: string[] = [];
   for (const [date, val] of entryMap.entries()) {
@@ -139,10 +134,8 @@ function computeWeeklyStats(
   const currentWeekMonday = getIsoWeekMonday(referenceDate);
   const currentWeekSunday = addDays(currentWeekMonday, 6);
 
-  // Count completions across all 7 days of the current ISO week
   const completionsSoFar = countCompletedInWeek(currentWeekMonday, targetValue, entryMap);
 
-  // Check if current week is already met
   let currentStreak = 0;
   if (completionsSoFar >= reqCount) {
     let weekMon = currentWeekMonday;
@@ -151,8 +144,6 @@ function computeWeeklyStats(
       weekMon = addDays(weekMon, -7);
     }
   } else {
-    // Current week is in progress. Check if it's still achievable:
-    // Any remaining days in the week >= referenceDate that do not yet have completed entries
     let potentialDays = 0;
     for (let i = 0; i < 7; i++) {
       const d = addDays(currentWeekMonday, i);
@@ -161,9 +152,8 @@ function computeWeeklyStats(
       }
     }
 
-    const isAchievable = (completionsSoFar + potentialDays) >= reqCount;
+    const isAchievable = completionsSoFar + potentialDays >= reqCount;
     if (isAchievable && referenceDate <= currentWeekSunday) {
-      // Preserve active weekly streak from immediately preceding ISO week
       let weekMon = addDays(currentWeekMonday, -7);
       while (countCompletedInWeek(weekMon, targetValue, entryMap) >= reqCount) {
         currentStreak++;
@@ -172,7 +162,6 @@ function computeWeeklyStats(
     }
   }
 
-  // Best streak: maximum consecutive completed ISO weeks across history (up to currentWeekSunday)
   const completedWeekMondays = new Set<string>();
   for (const [date, val] of entryMap.entries()) {
     if (date <= currentWeekSunday && isEntryCompleted(val, targetValue)) {
@@ -235,7 +224,7 @@ export function calculateHabitStats(
   }
 
   let totalCompletions = 0;
-  for (const [_date, val] of entryMap.entries()) {
+  for (const val of entryMap.values()) {
     if (isEntryCompleted(val, normalizedHabit.targetValue)) {
       totalCompletions++;
     }
@@ -250,7 +239,6 @@ export function calculateHabitStats(
     currentStreak = daily.currentStreak;
     bestStreak = daily.bestStreak;
 
-    // 30-day window ending on latestCompletedDate (or referenceDate)
     const last30Days = getDateRangeEndingAt(latestCompletedDate, 30);
     let completedIn30Days = 0;
     for (const d of last30Days) {
@@ -269,8 +257,6 @@ export function calculateHabitStats(
     currentStreak = weekly.currentStreak;
     bestStreak = weekly.bestStreak;
 
-    // Last 4 ISO weeks ending with the week of referenceDate
-    const currentWeekMonday = getIsoWeekMonday(referenceDate);
     const targetTotal = 4 * normalizedHabit.frequencyCount;
     let completedIn4Weeks = 0;
 
@@ -280,9 +266,10 @@ export function calculateHabitStats(
       completedIn4Weeks += Math.min(count, normalizedHabit.frequencyCount);
     }
 
-    completionRate30d = targetTotal > 0
-      ? Math.min(100, Math.max(0, Math.round((completedIn4Weeks / targetTotal) * 100)))
-      : 0;
+    completionRate30d =
+      targetTotal > 0
+        ? Math.min(100, Math.max(0, Math.round((completedIn4Weeks / targetTotal) * 100)))
+        : 0;
   }
 
   return {

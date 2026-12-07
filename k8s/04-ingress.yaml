@@ -8,26 +8,11 @@ metadata:
     app.kubernetes.io/part-of: habitpulse
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
-    nginx.ingress.kubernetes.io/proxy-body-size: "8m"
 spec:
   ingressClassName: nginx
   rules:
     - http:
         paths:
-          - path: /api
-            pathType: Prefix
-            backend:
-              service:
-                name: api
-                port:
-                  number: 3000
-          - path: /docs
-            pathType: Prefix
-            backend:
-              service:
-                name: api
-                port:
-                  number: 3000
           - path: /
             pathType: Prefix
             backend:

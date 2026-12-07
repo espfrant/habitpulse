@@ -66,30 +66,30 @@ export const MOCHA_PALETTE: ThemePalette = {
 
 export const LATTE_PALETTE: ThemePalette = {
   name: 'latte',
-  base: '#eff1f5',
-  mantle: '#e6e9ef',
-  crust: '#dce0e8',
-  surface0: '#ccd0da',
-  surface1: '#bcc0cc',
-  surface2: '#acb0be',
-  overlay0: '#9ca0b0',
-  text: '#4c4f69',
-  subtext0: '#6c6f85',
+  base: '#f5f2eb',
+  mantle: '#ffffff',
+  crust: '#eae4d8',
+  surface0: '#e7e1d5',
+  surface1: '#d5cdbe',
+  surface2: '#beb5a4',
+  overlay0: '#8c8375',
+  text: '#1f1d2b',
+  subtext0: '#4e4a5e',
   accents: {
-    rosewater: '#dc8a78',
-    flamingo: '#dd7878',
-    pink: '#ea76cb',
-    mauve: '#8839ef',
-    red: '#d20f39',
-    maroon: '#e64553',
-    peach: '#fe640b',
-    yellow: '#df8e1d',
-    green: '#40a02b',
-    teal: '#179299',
-    sky: '#04a5e5',
-    sapphire: '#209fb5',
-    blue: '#1e66f5',
-    lavender: '#7287fd',
+    rosewater: '#c26a5a',
+    flamingo: '#c95b63',
+    pink: '#c4459c',
+    mauve: '#6d28d9',
+    red: '#c81e3a',
+    maroon: '#b8324a',
+    peach: '#c95414',
+    yellow: '#a16207',
+    green: '#257a36',
+    teal: '#0f766e',
+    sky: '#0277a8',
+    sapphire: '#0e7490',
+    blue: '#1d4ed8',
+    lavender: '#4f46e5',
   },
 };
 
@@ -101,4 +101,8 @@ export const PALETTES: Record<Theme, ThemePalette> = {
 export function getAccentHex(color: CatppuccinColor, theme: Theme = 'mocha'): string {
   const palette = PALETTES[theme] ?? MOCHA_PALETTE;
   return palette.accents[color] ?? palette.accents.mauve;
+}
+
+export function getAccentForegroundHex(theme: Theme = 'mocha'): string {
+  return theme === 'latte' ? '#ffffff' : '#11111b';
 }

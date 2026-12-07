@@ -3,7 +3,7 @@ import {
   buildHeatmapGrid,
   calculateHabitStats,
   getIsoWeekDates,
-} from '../../src/domain/streak-calculator.js';
+} from '../../src/domain/streak-calculator';
 
 describe('streak-calculator domain logic', () => {
   it('computes daily streak when today is completed', () => {
@@ -49,10 +49,7 @@ describe('streak-calculator domain logic', () => {
     expect(stats.totalCompletions).toBe(1);
   });
 
-  it('computes weekly streak across year boundaries (Dec–Jan ISO weeks)', () => {
-    // 2025-12-22..2025-12-28 (Week 1: 3 completions)
-    // 2025-12-29..2026-01-04 (Week 2 crossing New Year: 3 completions)
-    // 2026-01-05..2026-01-11 (Current week on 2026-01-07: 1 completion so far, still in progress)
+  it('computes weekly streak across year boundaries (Dec-Jan ISO weeks)', () => {
     const stats = calculateHabitStats(
       { trackingType: 'boolean', targetValue: 1, frequencyType: 'weekly', frequencyCount: 3 },
       [
@@ -75,10 +72,10 @@ describe('streak-calculator domain logic', () => {
       { targetValue: 20 },
       [
         { entryDate: '2026-11-08', value: 0 },
-        { entryDate: '2026-11-09', value: 5 },   // 25% -> level 1
-        { entryDate: '2026-11-10', value: 10 },  // 50% -> level 2
-        { entryDate: '2026-11-11', value: 20 },  // 100% -> level 3
-        { entryDate: '2026-11-12', value: 30 },  // 150% -> level 4
+        { entryDate: '2026-11-09', value: 5 },
+        { entryDate: '2026-11-10', value: 10 },
+        { entryDate: '2026-11-11', value: 20 },
+        { entryDate: '2026-11-12', value: 30 },
       ],
       '2026-11-12',
       5,
@@ -111,7 +108,6 @@ describe('streak-calculator domain logic', () => {
   });
 
   it('computes 30-day completion rate accurately for daily habits', () => {
-    // 15 completions in the 30-day window ending 2026-11-11 (2026-10-13 to 2026-11-11)
     const entries = Array.from({ length: 15 }, (_, i) => ({
       entryDate: `2026-11-${String(i + 1).padStart(2, '0')}`,
       value: 1,
@@ -121,12 +117,10 @@ describe('streak-calculator domain logic', () => {
       entries,
       '2026-11-15',
     );
-    // 15 days completed out of 30 = 50%
     expect(stats.completionRate30d).toBe(50);
   });
 
   it('resets weekly currentStreak to 0 when current week has expired without achieving target', () => {
-    // Current week Sunday 2026-01-11, frequencyCount is 3, but only 1 entry logged
     const stats = calculateHabitStats(
       { trackingType: 'boolean', targetValue: 1, frequencyType: 'weekly', frequencyCount: 3 },
       [
@@ -135,10 +129,10 @@ describe('streak-calculator domain logic', () => {
         { entryDate: '2026-01-02', value: 1 },
         { entryDate: '2026-01-05', value: 1 },
       ],
-      '2026-01-11', // Sunday, 0 remaining potential days to hit 3
+      '2026-01-11',
     );
     expect(stats.currentStreak).toBe(0);
-    expect(stats.bestStreak).toBe(1); // Previous week was completed
+    expect(stats.bestStreak).toBe(1);
   });
 
   it('builds 365 cells by default in buildHeatmapGrid', () => {
@@ -149,14 +143,13 @@ describe('streak-calculator domain logic', () => {
   });
 
   it('counts completed entries across all 7 days of the current ISO week and ignores entries beyond currentWeekSunday', () => {
-    // Current week Mon 2026-11-09..Sun 2026-11-15, referenceDate is Wednesday 2026-11-11
     const stats = calculateHabitStats(
       { trackingType: 'boolean', targetValue: 1, frequencyType: 'weekly', frequencyCount: 3 },
       [
         { entryDate: '2026-11-09', value: 1 },
-        { entryDate: '2026-11-12', value: 1 }, // Thu in current week
-        { entryDate: '2026-11-13', value: 1 }, // Fri in current week
-        { entryDate: '2026-11-16', value: 1 }, // Next week (beyond currentWeekSunday)
+        { entryDate: '2026-11-12', value: 1 },
+        { entryDate: '2026-11-13', value: 1 },
+        { entryDate: '2026-11-16', value: 1 },
       ],
       '2026-11-11',
     );
@@ -192,12 +185,9 @@ describe('streak-calculator domain logic', () => {
   it('coerces boolean targetValue to 1 and daily frequencyCount to 1', () => {
     const stats = calculateHabitStats(
       { trackingType: 'boolean', targetValue: 50, frequencyType: 'daily', frequencyCount: 5 },
-      [
-        { entryDate: '2026-11-11', value: 1 },
-      ],
+      [{ entryDate: '2026-11-11', value: 1 }],
       '2026-11-11',
     );
-    // If targetValue is coerced to 1, value: 1 is completed.
     expect(stats.totalCompletions).toBe(1);
     expect(stats.currentStreak).toBe(1);
   });

@@ -1,10 +1,10 @@
-import {
-  type CatppuccinColor,
-  type FrequencyType,
-  type HabitEntryRecord,
-  type TrackingType,
-} from '../../domain/habit.js';
-import { getDateRangeEndingAt, getIsoDayOfWeek } from '../../domain/date-utils.js';
+import type {
+  CatppuccinColor,
+  FrequencyType,
+  HabitEntryRecord,
+  TrackingType,
+} from './habit';
+import { getDateRangeEndingAt, getIsoDayOfWeek } from './date-utils';
 
 export interface DemoHabitDefinition {
   id?: string;
@@ -91,7 +91,7 @@ export function generateDemoDataset(referenceDate: string): DemoDataset {
       generateValue: (prng, _isoDay, isRecent) => {
         if (isRecent) return 20;
         if (prng() < 0.72) {
-          return 15 + Math.floor(prng() * 20); // 15..34
+          return 15 + Math.floor(prng() * 20);
         }
         return 0;
       },
@@ -106,7 +106,6 @@ export function generateDemoDataset(referenceDate: string): DemoDataset {
       frequencyType: 'weekly',
       frequencyCount: 4,
       generateValue: (prng, isoDay, isRecent) => {
-        // Mon, Wed, Fri, Sat
         const workoutDay = [1, 3, 5, 6].includes(isoDay);
         if (isRecent && workoutDay) return 1;
         const chance = workoutDay ? 0.85 : 0.15;
@@ -139,7 +138,7 @@ export function generateDemoDataset(referenceDate: string): DemoDataset {
       generateValue: (prng, _isoDay, isRecent) => {
         if (isRecent) return 2500;
         if (prng() < 0.85) {
-          return 2000 + Math.floor(prng() * 1200); // 2000..3199
+          return 2000 + Math.floor(prng() * 1200);
         }
         return 0;
       },
@@ -153,7 +152,6 @@ export function generateDemoDataset(referenceDate: string): DemoDataset {
     for (let dayIdx = 0; dayIdx < dates.length; dayIdx++) {
       const dateStr = dates[dayIdx]!;
       const isoDay = getIsoDayOfWeek(dateStr);
-      // Give the last 5 days guaranteed completion for active streak
       const isRecent = dayIdx >= dates.length - 5;
       const val = bp.generateValue(prng, isoDay, isRecent);
       if (val > 0) {

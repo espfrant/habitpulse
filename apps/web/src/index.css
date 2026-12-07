@@ -5,62 +5,116 @@
 :root,
 :root[data-theme='mocha'] {
   --ctp-base: #1e1e2e;
+  --ctp-base-rgb: 30 30 46;
   --ctp-mantle: #181825;
+  --ctp-mantle-rgb: 24 24 37;
   --ctp-crust: #11111b;
+  --ctp-crust-rgb: 17 17 27;
   --ctp-surface0: #313244;
+  --ctp-surface0-rgb: 49 50 68;
   --ctp-surface1: #45475a;
+  --ctp-surface1-rgb: 69 71 90;
   --ctp-surface2: #585b70;
+  --ctp-surface2-rgb: 88 91 112;
   --ctp-overlay0: #6c7086;
+  --ctp-overlay0-rgb: 108 112 134;
   --ctp-overlay1: #7f849c;
+  --ctp-overlay1-rgb: 127 132 156;
   --ctp-text: #cdd6f4;
+  --ctp-text-rgb: 205 214 244;
   --ctp-subtext0: #a6adc8;
+  --ctp-subtext0-rgb: 166 173 200;
   --ctp-subtext1: #bac2de;
+  --ctp-subtext1-rgb: 186 194 222;
+  --ctp-on-accent: #11111b;
+  --ctp-on-accent-rgb: 17 17 27;
 
   --ctp-rosewater: #f5e0dc;
+  --ctp-rosewater-rgb: 245 224 220;
   --ctp-flamingo: #f2cdcd;
+  --ctp-flamingo-rgb: 242 205 205;
   --ctp-pink: #f5c2e7;
+  --ctp-pink-rgb: 245 194 231;
   --ctp-mauve: #cba6f7;
+  --ctp-mauve-rgb: 203 166 247;
   --ctp-red: #f38ba8;
+  --ctp-red-rgb: 243 139 168;
   --ctp-maroon: #eba0ac;
+  --ctp-maroon-rgb: 235 160 172;
   --ctp-peach: #fab387;
+  --ctp-peach-rgb: 250 179 135;
   --ctp-yellow: #f9e2af;
+  --ctp-yellow-rgb: 249 226 175;
   --ctp-green: #a6e3a1;
+  --ctp-green-rgb: 166 227 161;
   --ctp-teal: #94e2d5;
+  --ctp-teal-rgb: 148 226 213;
   --ctp-sky: #89dceb;
+  --ctp-sky-rgb: 137 220 235;
   --ctp-sapphire: #74c7ec;
+  --ctp-sapphire-rgb: 116 199 236;
   --ctp-blue: #89b4fa;
+  --ctp-blue-rgb: 137 180 250;
   --ctp-lavender: #b4befe;
+  --ctp-lavender-rgb: 180 190 254;
 
   color-scheme: dark;
 }
 
 :root[data-theme='latte'] {
-  --ctp-base: #eff1f5;
-  --ctp-mantle: #e6e9ef;
-  --ctp-crust: #dce0e8;
-  --ctp-surface0: #ccd0da;
-  --ctp-surface1: #bcc0cc;
-  --ctp-surface2: #acb0be;
-  --ctp-overlay0: #9ca0b0;
-  --ctp-overlay1: #8c8fa1;
-  --ctp-text: #4c4f69;
-  --ctp-subtext0: #6c6f85;
-  --ctp-subtext1: #5c5f77;
+  --ctp-base: #f5f2eb;
+  --ctp-base-rgb: 245 242 235;
+  --ctp-mantle: #ffffff;
+  --ctp-mantle-rgb: 255 255 255;
+  --ctp-crust: #eae4d8;
+  --ctp-crust-rgb: 234 228 216;
+  --ctp-surface0: #e7e1d5;
+  --ctp-surface0-rgb: 231 225 213;
+  --ctp-surface1: #d5cdbe;
+  --ctp-surface1-rgb: 213 205 190;
+  --ctp-surface2: #beb5a4;
+  --ctp-surface2-rgb: 190 181 164;
+  --ctp-overlay0: #8c8375;
+  --ctp-overlay0-rgb: 140 131 117;
+  --ctp-overlay1: #736b5e;
+  --ctp-overlay1-rgb: 115 107 94;
+  --ctp-text: #1f1d2b;
+  --ctp-text-rgb: 31 29 43;
+  --ctp-subtext0: #4e4a5e;
+  --ctp-subtext0-rgb: 78 74 94;
+  --ctp-subtext1: #383447;
+  --ctp-subtext1-rgb: 56 52 71;
+  --ctp-on-accent: #ffffff;
+  --ctp-on-accent-rgb: 255 255 255;
 
-  --ctp-rosewater: #dc8a78;
-  --ctp-flamingo: #dd7878;
-  --ctp-pink: #ea76cb;
-  --ctp-mauve: #8839ef;
-  --ctp-red: #d20f39;
-  --ctp-maroon: #e64553;
-  --ctp-peach: #fe640b;
-  --ctp-yellow: #df8e1d;
-  --ctp-green: #40a02b;
-  --ctp-teal: #179299;
-  --ctp-sky: #04a5e5;
-  --ctp-sapphire: #209fb5;
-  --ctp-blue: #1e66f5;
-  --ctp-lavender: #7287fd;
+  --ctp-rosewater: #c26a5a;
+  --ctp-rosewater-rgb: 194 106 90;
+  --ctp-flamingo: #c95b63;
+  --ctp-flamingo-rgb: 201 91 99;
+  --ctp-pink: #c4459c;
+  --ctp-pink-rgb: 196 69 156;
+  --ctp-mauve: #6d28d9;
+  --ctp-mauve-rgb: 109 40 217;
+  --ctp-red: #c81e3a;
+  --ctp-red-rgb: 200 30 58;
+  --ctp-maroon: #b8324a;
+  --ctp-maroon-rgb: 184 50 74;
+  --ctp-peach: #c95414;
+  --ctp-peach-rgb: 201 84 20;
+  --ctp-yellow: #a16207;
+  --ctp-yellow-rgb: 161 98 7;
+  --ctp-green: #257a36;
+  --ctp-green-rgb: 37 122 54;
+  --ctp-teal: #0f766e;
+  --ctp-teal-rgb: 15 118 110;
+  --ctp-sky: #0277a8;
+  --ctp-sky-rgb: 2 119 168;
+  --ctp-sapphire: #0e7490;
+  --ctp-sapphire-rgb: 14 116 144;
+  --ctp-blue: #1d4ed8;
+  --ctp-blue-rgb: 29 78 216;
+  --ctp-lavender: #4f46e5;
+  --ctp-lavender-rgb: 79 70 229;
 
   color-scheme: light;
 }
@@ -69,8 +123,20 @@ body {
   margin: 0;
   background-color: var(--ctp-base);
   color: var(--ctp-text);
-  font-family: Inter, system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 /* Custom scrollbars */

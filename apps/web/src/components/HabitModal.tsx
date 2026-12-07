@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, Check } from 'lucide-react';
-import type { CreateHabitInput } from '../api/client';
+import type { CreateHabitInput } from '../domain/habit';
+import type { HabitDashboardItem } from '../application/habit-service';
 import {
   CATPPUCCIN_COLORS,
   getAccentHex,
@@ -8,17 +9,19 @@ import {
   type Theme,
 } from '../theme/catppuccin';
 
-interface NewHabitModalProps {
+interface HabitModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (input: CreateHabitInput) => Promise<void>;
+  onSubmit: (input: CreateHabitInput) => void;
+  habitToEdit?: HabitDashboardItem | null;
   theme: Theme;
 }
 
-export const NewHabitModal: React.FC<NewHabitModalProps> = ({
+export const HabitModal: React.FC<HabitModalProps> = ({
   isOpen,
   onClose,
   onSubmit,
+  habitToEdit = null,
   theme,
 }) => {
   const [name, setName] = useState('');
@@ -30,11 +33,48 @@ export const NewHabitModal: React.FC<NewHabitModalProps> = ({
   const [frequencyType, setFrequencyType] = useState<'daily' | 'weekly'>('daily');
   const [frequencyCount, setFrequencyCount] = useState<number>(3);
   const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    if (habitToEdit) {
+      setName(habitToEdit.name);
+      setDescription(habitToEdit.description ?? '');
+      setColor(habitToEdit.color);
+      setTrackingType(habitToEdit.trackingType);
+      setTargetValue(habitToEdit.trackingType === 'quantitative' ? habitToEdit.targetValue : 10);
+      setUnit(habitToEdit.unit ?? '');
+      setFrequencyType(habitToEdit.frequencyType);
+      setFrequencyCount(habitToEdit.frequencyType === 'weekly' ? habitToEdit.frequencyCount : 3);
+    } else {
+      setName('');
+      setDescription('');
+      setColor('mauve');
+      setTrackingType('boolean');
+      setTargetValue(1);
+      setUnit('');
+      setFrequencyType('daily');
+      setFrequencyCount(3);
+    }
+    setError(null);
+  }, [isOpen, habitToEdit]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const isEditing = Boolean(habitToEdit);
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -49,7 +89,10 @@ export const NewHabitModal: React.FC<NewHabitModalProps> = ({
       return;
     }
 
-    if (frequencyType === 'weekly' && (!frequencyCount || frequencyCount < 1 || frequencyCount > 7)) {
+    if (
+      frequencyType === 'weekly' &&
+      (!frequencyCount || frequencyCount < 1 || frequencyCount > 7)
+    ) {
       setError('Weekly frequency count must be between 1 and 7');
       return;
     }
@@ -66,26 +109,39 @@ export const NewHabitModal: React.FC<NewHabitModalProps> = ({
     };
 
     try {
-      setIsSubmitting(true);
-      await onSubmit(payload);
+      onSubmit(payload);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create habit');
-    } finally {
-      setIsSubmitting(false);
+      setError(err instanceof Error ? err.message : 'Failed to save habit');
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-crust/75 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-mantle border border-surface0 rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="habit-modal-title"
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-mantle border border-surface0 rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
+      >
         <div className="flex items-center justify-between pb-4 border-b border-surface0/60 mb-5">
           <div>
-            <h2 className="text-xl font-bold text-text">Create New Habit</h2>
-            <p className="text-xs text-subtext0 mt-0.5">Define your daily or weekly commitment.</p>
+            <h2 id="habit-modal-title" className="text-xl font-bold text-text">
+              {isEditing ? 'Edit Habit' : 'Create New Habit'}
+            </h2>
+            <p className="text-xs text-subtext0 mt-0.5">
+              {isEditing
+                ? 'Update your habit configuration without losing tracked history.'
+                : 'Define your daily or weekly commitment.'}
+            </p>
           </div>
           <button
             type="button"
+            aria-label="Close modal"
             onClick={onClose}
             className="p-1.5 rounded-lg text-subtext0 hover:text-text hover:bg-surface0 transition-colors"
           >
@@ -118,7 +174,10 @@ export const NewHabitModal: React.FC<NewHabitModalProps> = ({
 
           {/* Description */}
           <div>
-            <label htmlFor="habit-description" className="block text-xs font-semibold text-subtext0 mb-1">
+            <label
+              htmlFor="habit-description"
+              className="block text-xs font-semibold text-subtext0 mb-1"
+            >
               Description (Optional)
             </label>
             <textarea
@@ -133,9 +192,7 @@ export const NewHabitModal: React.FC<NewHabitModalProps> = ({
 
           {/* Tracking Type */}
           <div>
-            <span className="block text-xs font-semibold text-subtext0 mb-1.5">
-              Tracking Type
-            </span>
+            <span className="block text-xs font-semibold text-subtext0 mb-1.5">Tracking Type</span>
             <div className="grid grid-cols-2 gap-3">
               <label
                 htmlFor="tracking-boolean"
@@ -165,7 +222,7 @@ export const NewHabitModal: React.FC<NewHabitModalProps> = ({
                 </div>
                 <div>
                   <span className="text-sm block">Boolean</span>
-                  <span className="text-[11px] text-subtext0 font-normal">Yes / No completed</span>
+                  <span className="text-xs text-subtext0 font-normal">Yes / No completed</span>
                 </div>
               </label>
 
@@ -183,7 +240,10 @@ export const NewHabitModal: React.FC<NewHabitModalProps> = ({
                   name="trackingType"
                   value="quantitative"
                   checked={trackingType === 'quantitative'}
-                  onChange={() => setTrackingType('quantitative')}
+                  onChange={() => {
+                    setTrackingType('quantitative');
+                    if (targetValue < 1) setTargetValue(1);
+                  }}
                   className="sr-only"
                 />
                 <div
@@ -197,7 +257,9 @@ export const NewHabitModal: React.FC<NewHabitModalProps> = ({
                 </div>
                 <div>
                   <span className="text-sm block">Quantitative</span>
-                  <span className="text-[11px] text-subtext0 font-normal">Target amount & scale</span>
+                  <span className="text-xs text-subtext0 font-normal">
+                    Target amount & scale
+                  </span>
                 </div>
               </label>
             </div>
@@ -207,7 +269,10 @@ export const NewHabitModal: React.FC<NewHabitModalProps> = ({
           {trackingType === 'quantitative' && (
             <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-surface0/30 border border-surface0/50">
               <div>
-                <label htmlFor="habit-target-value" className="block text-xs font-semibold text-subtext0 mb-1">
+                <label
+                  htmlFor="habit-target-value"
+                  className="block text-xs font-semibold text-subtext0 mb-1"
+                >
                   Target Value *
                 </label>
                 <input
@@ -221,7 +286,10 @@ export const NewHabitModal: React.FC<NewHabitModalProps> = ({
                 />
               </div>
               <div>
-                <label htmlFor="habit-unit" className="block text-xs font-semibold text-subtext0 mb-1">
+                <label
+                  htmlFor="habit-unit"
+                  className="block text-xs font-semibold text-subtext0 mb-1"
+                >
                   Unit (Optional)
                 </label>
                 <input
@@ -238,9 +306,7 @@ export const NewHabitModal: React.FC<NewHabitModalProps> = ({
 
           {/* Frequency Type */}
           <div>
-            <span className="block text-xs font-semibold text-subtext0 mb-1.5">
-              Frequency
-            </span>
+            <span className="block text-xs font-semibold text-subtext0 mb-1.5">Frequency</span>
             <div className="grid grid-cols-2 gap-3">
               <label
                 htmlFor="frequency-daily"
@@ -270,7 +336,7 @@ export const NewHabitModal: React.FC<NewHabitModalProps> = ({
                 </div>
                 <div>
                   <span className="text-sm block">Daily</span>
-                  <span className="text-[11px] text-subtext0 font-normal">Every single day</span>
+                  <span className="text-xs text-subtext0 font-normal">Every single day</span>
                 </div>
               </label>
 
@@ -302,7 +368,9 @@ export const NewHabitModal: React.FC<NewHabitModalProps> = ({
                 </div>
                 <div>
                   <span className="text-sm block">Weekly</span>
-                  <span className="text-[11px] text-subtext0 font-normal">Multiple days per week</span>
+                  <span className="text-xs text-subtext0 font-normal">
+                    Multiple days per week
+                  </span>
                 </div>
               </label>
             </div>
@@ -311,7 +379,10 @@ export const NewHabitModal: React.FC<NewHabitModalProps> = ({
           {/* Weekly frequency input */}
           {frequencyType === 'weekly' && (
             <div className="p-3 rounded-xl bg-surface0/30 border border-surface0/50">
-              <label htmlFor="habit-frequency-count" className="block text-xs font-semibold text-subtext0 mb-1">
+              <label
+                htmlFor="habit-frequency-count"
+                className="block text-xs font-semibold text-subtext0 mb-1"
+              >
                 Times Per Week (1–7) *
               </label>
               <input
@@ -350,9 +421,7 @@ export const NewHabitModal: React.FC<NewHabitModalProps> = ({
                     }`}
                     style={{ backgroundColor: hex }}
                   >
-                    {isSelected && (
-                      <Check className="w-4 h-4 text-crust stroke-[3]" />
-                    )}
+                    {isSelected && <Check className="w-4 h-4 text-on-accent stroke-[3]" />}
                   </button>
                 );
               })}
@@ -364,17 +433,15 @@ export const NewHabitModal: React.FC<NewHabitModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              disabled={isSubmitting}
               className="px-4 py-2 rounded-xl bg-surface0 hover:bg-surface1 text-text text-sm font-medium transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="px-5 py-2 rounded-xl bg-mauve hover:opacity-90 text-crust text-sm font-semibold shadow-sm transition-all disabled:opacity-50"
+              className="px-5 py-2 rounded-xl bg-mauve hover:opacity-90 text-on-accent text-sm font-semibold shadow-sm transition-all"
             >
-              {isSubmitting ? 'Creating...' : 'Create Habit'}
+              {isEditing ? 'Save Changes' : 'Create Habit'}
             </button>
           </div>
         </form>

@@ -8,7 +8,6 @@ RUN npm install -g pnpm@10
 # Copy root workspace manifests
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY apps/web/package.json apps/web/tsconfig.json ./apps/web/
-COPY apps/api/package.json ./apps/api/
 
 # Install workspace dependencies
 RUN pnpm install --frozen-lockfile
@@ -22,7 +21,7 @@ RUN pnpm --filter @habitpulse/web build
 # Stage 2: Nginx Web Server
 FROM nginx:1.27-alpine AS runner
 
-# Copy custom Nginx configuration with reverse proxy for /api and /docs
+# Copy custom Nginx configuration
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 
 # Copy production static assets
